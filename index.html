@@ -722,10 +722,16 @@
     <div class="sub-bar">
       <div id="lenses" class="lenses"></div>
       <div class="controls">
-        <select id="langRange" onchange="onFilterChange()">
-          <option value="">All languages</option>
-          <option value="en">English</option>
-          <option value="ru">Russian</option>
+        <select id="langRange" onchange="onFilterChange()" title="Region / Language">
+          <option value="">All regions</option>
+          <option value="en-US">United States (en-US)</option>
+          <option value="en-GB">United Kingdom (en-GB)</option>
+          <option value="ru-RU">Russia (ru-RU)</option>
+          <option value="de-DE">Germany (de-DE)</option>
+          <option value="fr-FR">France (fr-FR)</option>
+          <option value="es-ES">Spain (es-ES)</option>
+          <option value="ja-JP">Japan (ja-JP)</option>
+          <option value="zh-CN">China (zh-CN)</option>
         </select>
         <select id="timeRange" onchange="onFilterChange()">
           <option value="">Any time</option>
