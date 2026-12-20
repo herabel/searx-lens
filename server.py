@@ -478,6 +478,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     g1, g2 = bm.group(1), bm.group(2)
                     b_key, b_q = (g1.lower(), g2) if g1.lower() in bangs else (g2.lower(), g1)
                 if b_key in bangs:
+                    if b_key == "kx":
+                        kx = (prefs.get("kiwix_url") or "").strip().rstrip("/")
+                        if kx:
+                            if not b_q:
+                                target = kx + "/"
+                            else:
+                                books = _kiwix_books(kx)
+                                words = [w.lower() for w in re.findall(r"[a-z0-9]{2,}", b_q.lower())]
+                                best = max(books, key=lambda b: sum(1 for w in words if w in b.lower()), default="") if books else ""
+                                target = f"{kx}/search?pattern={urllib.parse.quote(b_q)}" + (f"&content={urllib.parse.quote(best)}" if best else "")
+                            self.send_json({"redirect": target})
+                            return
                     self.send_json({"redirect": bangs[b_key][1].format(q=urllib.parse.quote(b_q))})
                     return
 
