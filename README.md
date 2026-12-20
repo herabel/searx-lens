@@ -1,5 +1,7 @@
 # searx-lens
 
+<img width="2520" height="1311" alt="image" src="https://github.com/user-attachments/assets/87f65393-ec3f-4bcc-96d7-870c430e0365" />
+
 A lightweight, zero-dependency search frontend for [SearXNG](https://docs.searxng.org/) with domain ranking, custom lenses, `!bangs`, instant offline tools, and optional streaming local LLM chat.
 
 Built as two standalone files: a Python standard-library proxy (`server.py`) and a single-file frontend (`index.html`).
