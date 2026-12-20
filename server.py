@@ -8,7 +8,9 @@ import ipaddress
 import json
 import os
 import re
+import shutil
 import socket
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -68,10 +70,48 @@ def load_json(path: str, default: dict) -> dict:
         return dict(default)
 
 
-def save_json(path: str, data: dict) -> None:
+def save_json(path: str, data: dict, mode: int | None = None) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+    if mode is not None:
+        os.chmod(path, mode)
+
+
+def _keyring_get() -> str:
+    if not shutil.which("secret-tool"):
+        return ""
+    try:
+        p = subprocess.run(
+            ["secret-tool", "lookup", "service", "searx-lens", "key", "llm_api_key"],
+            capture_output=True, text=True, timeout=1.0,
+        )
+        return p.stdout.strip() if p.returncode == 0 else ""
+    except Exception:
+        return ""
+
+
+def _keyring_set(val: str) -> bool:
+    if not shutil.which("secret-tool"):
+        return False
+    try:
+        if val:
+            p = subprocess.run(
+                ["secret-tool", "store", "--label=searx-lens LLM API key", "service", "searx-lens", "key", "llm_api_key"],
+                input=val, text=True, capture_output=True, timeout=1.5,
+            )
+        else:
+            p = subprocess.run(
+                ["secret-tool", "clear", "service", "searx-lens", "key", "llm_api_key"],
+                capture_output=True, timeout=1.5,
+            )
+        return p.returncode == 0
+    except Exception:
+        return False
+
+
+def get_llm_api_key(prefs: dict) -> str:
+    return DEFAULT_LLM_API_KEY or _keyring_get() or (prefs.get("llm_api_key") or "")
 
 
 def load_rules() -> dict:
@@ -458,7 +498,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             bangs = get_bangs(prefs)
             lenses = get_lenses(prefs)
             llm_url = prefs.get("llm_url") or DEFAULT_LLM_URL
-            llm_key = prefs.get("llm_api_key") or ""
+            llm_key = get_llm_api_key(prefs)
             self.send_json({
                 "lenses": {k: v["label"] for k, v in lenses.items()},
                 "custom_lenses": prefs.get("custom_lenses", {}),
@@ -579,9 +619,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if "llm_model" in body:
                 prefs["llm_model"] = (body.get("llm_model") or "").strip()
             if body.get("clear_llm_api_key"):
+                _keyring_set("")
                 prefs["llm_api_key"] = ""
             elif (body.get("llm_api_key") or "").strip():
-                prefs["llm_api_key"] = (body.get("llm_api_key") or "").strip()
+                raw_key = (body.get("llm_api_key") or "").strip()
+                prefs["llm_api_key"] = "" if _keyring_set(raw_key) else raw_key
             if "kiwix_url" in body:
                 prefs["kiwix_url"] = (body.get("kiwix_url") or "").strip().rstrip("/")
             if "custom_bangs" in body and isinstance(body["custom_bangs"], dict):
@@ -602,11 +644,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                             "suffix": str(v.get("suffix") or "").strip(),
                         }
                 prefs["custom_lenses"] = cleaned_l
-            save_json(PREFS_FILE, prefs)
+            save_json(PREFS_FILE, prefs, mode=0o600)
             bangs = get_bangs(prefs)
             lenses = get_lenses(prefs)
             llm_url = prefs["llm_url"]
-            llm_key = prefs.get("llm_api_key") or ""
+            llm_key = get_llm_api_key(prefs)
             self.send_json({
                 "llm_url": llm_url,
                 "llm_model": prefs.get("llm_model") or "",
@@ -626,7 +668,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             prefs = load_prefs()
             llm_url = prefs.get("llm_url") or DEFAULT_LLM_URL
             llm_model = prefs.get("llm_model") or ""
-            llm_key = prefs.get("llm_api_key") or ""
+            llm_key = get_llm_api_key(prefs)
             try:
                 payload, pages_read = build_chat_payload(q, results, messages, deep, stream=False, model=llm_model)
                 req = urllib.request.Request(
@@ -648,7 +690,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             prefs = load_prefs()
             llm_url = prefs.get("llm_url") or DEFAULT_LLM_URL
             llm_model = prefs.get("llm_model") or ""
-            llm_key = prefs.get("llm_api_key") or ""
+            llm_key = get_llm_api_key(prefs)
 
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream; charset=utf-8")
