@@ -652,7 +652,7 @@
     .stab.active { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
 
     .modal-card label { display: block; font-size: 12px; color: var(--muted); margin: 11px 0 4px; }
-    .modal-card textarea, .modal-card input[type="text"] {
+    .modal-card textarea, .modal-card input[type="text"], .modal-card input[type="password"] {
       width: 100%; font-family: ui-monospace, monospace; font-size: 13px;
       color: var(--fg); background: var(--bg); border: 1px solid var(--border);
       border-radius: 9px; padding: 8px 11px; outline: none;
@@ -834,8 +834,15 @@
         </label>
         <label><input id="prefNewTab" type="checkbox"> Open links in new tab</label>
       </div>
-      <label>Local LLM URL (OpenAI-compatible):</label>
-      <input id="prefLlmUrl" type="text" placeholder="http://127.0.0.1:8086">
+      <label>LLM URL (OpenAI-compatible):</label>
+      <input id="prefLlmUrl" type="text" placeholder="http://127.0.0.1:8086 or https://api.openai.com/v1">
+      <label>LLM Model (optional for single-model local servers):</label>
+      <input id="prefLlmModel" type="text" placeholder="gpt-4o-mini, deepseek-chat, etc.">
+      <label>LLM API Key (optional):</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="prefLlmKey" type="password" placeholder="sk-... (optional)" style="flex:1;">
+        <button id="btnClearKey" class="btn hidden" type="button" onclick="clearApiKey()">Clear</button>
+      </div>
       <label>Kiwix URL (leave empty to disable):</label>
       <input id="prefKiwixUrl" type="text" placeholder="http://127.0.0.1:8085">
     </div>
@@ -933,6 +940,9 @@ let allBangs = {};
 let customBangs = {};
 let customLenses = {};
 let llmUrl = '';
+let llmModel = '';
+let llmApiKeySet = false;
+let clearKeyRequested = false;
 let kiwixUrl = '';
 let llmAvailable = true;
 let deepMode = false;
@@ -1766,11 +1776,24 @@ function switchStab(name) {
   }
 }
 
+function clearApiKey() {
+  clearKeyRequested = true;
+  llmApiKeySet = false;
+  document.getElementById('prefLlmKey').value = '';
+  document.getElementById('prefLlmKey').placeholder = 'sk-... (cleared)';
+  document.getElementById('btnClearKey').classList.add('hidden');
+}
+
 function openSettings() {
+  clearKeyRequested = false;
   document.getElementById('prefTheme').value = localStorage.getItem('search_theme') || 'auto';
   document.getElementById('prefSafe').value = getSafeSearch();
   document.getElementById('prefNewTab').checked = useNewTab();
   document.getElementById('prefLlmUrl').value = llmUrl;
+  document.getElementById('prefLlmModel').value = llmModel;
+  document.getElementById('prefLlmKey').value = '';
+  document.getElementById('prefLlmKey').placeholder = llmApiKeySet ? 'Saved (enter new key to replace)' : 'sk-... (optional)';
+  document.getElementById('btnClearKey').classList.toggle('hidden', !llmApiKeySet);
   document.getElementById('prefKiwixUrl').value = kiwixUrl;
   document.getElementById('rBangs').value = Object.entries(customBangs || {})
     .map(([k, v]) => `${k} = ${v[0]} = ${v[1]}`).join('\n');
@@ -1814,12 +1837,17 @@ async function saveSettings() {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       llm_url: document.getElementById('prefLlmUrl').value.trim(),
+      llm_model: document.getElementById('prefLlmModel').value.trim(),
+      llm_api_key: document.getElementById('prefLlmKey').value.trim(),
+      clear_llm_api_key: clearKeyRequested,
       kiwix_url: document.getElementById('prefKiwixUrl').value.trim(),
       custom_bangs: nextBangs,
       custom_lenses: nextLenses,
     }),
   })).json();
   llmUrl = prefsRes.llm_url || llmUrl;
+  llmModel = prefsRes.llm_model || '';
+  llmApiKeySet = !!prefsRes.llm_api_key_set;
   kiwixUrl = prefsRes.kiwix_url ?? kiwixUrl;
   customBangs = prefsRes.custom_bangs || {};
   customLenses = prefsRes.custom_lenses || {};
@@ -1959,6 +1987,8 @@ async function init() {
   customBangs = cfg.custom_bangs || {};
   customLenses = cfg.custom_lenses || {};
   llmUrl = cfg.llm_url || '';
+  llmModel = cfg.llm_model || '';
+  llmApiKeySet = !!cfg.llm_api_key_set;
   kiwixUrl = cfg.kiwix_url || '';
   updateLlmUI(cfg.llm_available !== false);
   renderLenses(cfg.lenses || {});

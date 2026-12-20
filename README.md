@@ -45,11 +45,13 @@ Open `http://127.0.0.1:8889` in your browser.
 |---|---|---|
 | `SEARCH_PORT` | `8889` | HTTP listen port |
 | `SEARXNG_URL` | `http://127.0.0.1:8888` | SearXNG base URL |
-| `LLM_URL` | `http://127.0.0.1:8086` | OpenAI-compatible LLM base URL |
+| `LLM_URL` | `http://127.0.0.1:8086` | OpenAI-compatible LLM base URL (local or cloud, e.g. OpenAI/OpenRouter/Groq) |
+| `LLM_MODEL` | *(empty)* | Optional model name (e.g. `gpt-4o-mini`, `deepseek-chat`) |
+| `LLM_API_KEY` | *(empty)* | Optional Bearer API key for OpenAI-compatible endpoints |
 | `KIWIX_URL` | *(empty)* | Optional `kiwix-serve` base URL |
 | `SEARCH_CONFIG_DIR` | `~/.config/local-search` | Directory for `rules.json` and `prefs.json` |
 
-LLM URL, Kiwix URL, domain rules, custom lenses, and custom bangs can also be configured from the Settings modal (`⚙`).
+LLM URL, model, API key, Kiwix URL, domain rules, custom lenses, and custom bangs can also be configured from the Settings modal (`⚙`).
 
 ### Systemd User Service (Optional)
 

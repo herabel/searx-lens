@@ -18,6 +18,8 @@ PORT = int(os.environ.get("SEARCH_PORT", "8889"))
 SEARXNG_URL = os.environ.get("SEARXNG_URL", "http://127.0.0.1:8888").rstrip("/")
 DEFAULT_KIWIX_URL = os.environ.get("KIWIX_URL", "").rstrip("/")
 DEFAULT_LLM_URL = os.environ.get("LLM_URL", "http://127.0.0.1:8086").rstrip("/")
+DEFAULT_LLM_MODEL = os.environ.get("LLM_MODEL", "").strip()
+DEFAULT_LLM_API_KEY = os.environ.get("LLM_API_KEY", "").strip()
 CONFIG_DIR = os.path.expanduser(os.environ.get("SEARCH_CONFIG_DIR", "~/.config/local-search"))
 RULES_FILE = os.path.join(CONFIG_DIR, "rules.json")
 PREFS_FILE = os.path.join(CONFIG_DIR, "prefs.json")
@@ -84,12 +86,16 @@ def load_prefs() -> dict:
         PREFS_FILE,
         {
             "llm_url": DEFAULT_LLM_URL,
+            "llm_model": DEFAULT_LLM_MODEL,
+            "llm_api_key": DEFAULT_LLM_API_KEY,
             "kiwix_url": DEFAULT_KIWIX_URL,
             "custom_bangs": {},
             "custom_lenses": {},
         },
     )
     data.setdefault("llm_url", DEFAULT_LLM_URL)
+    data.setdefault("llm_model", DEFAULT_LLM_MODEL)
+    data.setdefault("llm_api_key", DEFAULT_LLM_API_KEY)
     data.setdefault("kiwix_url", DEFAULT_KIWIX_URL)
     data.setdefault("custom_bangs", {})
     data.setdefault("custom_lenses", {})
@@ -123,11 +129,26 @@ def get_lenses(prefs: dict | None = None) -> dict[str, dict]:
     return merged
 
 
-def check_llm(llm_url: str) -> bool:
+def llm_endpoint(llm_url: str, path: str) -> str:
+    base = (llm_url or "").strip().rstrip("/")
+    if base.endswith("/v1"):
+        return f"{base}{path}"
+    return f"{base}/v1{path}"
+
+
+def llm_headers(api_key: str = "") -> dict[str, str]:
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    return headers
+
+
+def check_llm(llm_url: str, api_key: str = "") -> bool:
     if not llm_url:
         return False
     try:
-        with urllib.request.urlopen(f"{llm_url.rstrip('/')}/v1/models", timeout=0.6) as resp:
+        req = urllib.request.Request(llm_endpoint(llm_url, "/models"), headers=llm_headers(api_key))
+        with urllib.request.urlopen(req, timeout=1.5) as resp:
             resp.read(256)
         return True
     except Exception:
@@ -350,7 +371,7 @@ def rank_results(results: list[dict], rules: dict) -> tuple[list[dict], int]:
 
 
 def build_chat_payload(
-    q: str, results: list[dict], messages: list[dict] | None, deep: bool, stream: bool
+    q: str, results: list[dict], messages: list[dict] | None, deep: bool, stream: bool, model: str = ""
 ) -> tuple[dict, int]:
     pages_read = 0
     page_texts: dict[int, str] = {}
@@ -388,6 +409,8 @@ def build_chat_payload(
         "max_tokens": 1100,
         "stream": stream,
     }
+    if model:
+        payload["model"] = model
     return payload, pages_read
 
 
@@ -435,6 +458,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             bangs = get_bangs(prefs)
             lenses = get_lenses(prefs)
             llm_url = prefs.get("llm_url") or DEFAULT_LLM_URL
+            llm_key = prefs.get("llm_api_key") or ""
             self.send_json({
                 "lenses": {k: v["label"] for k, v in lenses.items()},
                 "custom_lenses": prefs.get("custom_lenses", {}),
@@ -442,8 +466,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 "custom_bangs": prefs.get("custom_bangs", {}),
                 "rules": load_rules(),
                 "llm_url": llm_url,
+                "llm_model": prefs.get("llm_model") or "",
+                "llm_api_key_set": bool(llm_key),
                 "kiwix_url": prefs.get("kiwix_url", DEFAULT_KIWIX_URL),
-                "llm_available": check_llm(llm_url),
+                "llm_available": check_llm(llm_url, llm_key),
             })
         elif parsed.path == "/api/suggest":
             qs = urllib.parse.parse_qs(parsed.query)
@@ -550,6 +576,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             prefs = load_prefs()
             if "llm_url" in body:
                 prefs["llm_url"] = (body.get("llm_url") or "").strip().rstrip("/") or DEFAULT_LLM_URL
+            if "llm_model" in body:
+                prefs["llm_model"] = (body.get("llm_model") or "").strip()
+            if body.get("clear_llm_api_key"):
+                prefs["llm_api_key"] = ""
+            elif (body.get("llm_api_key") or "").strip():
+                prefs["llm_api_key"] = (body.get("llm_api_key") or "").strip()
             if "kiwix_url" in body:
                 prefs["kiwix_url"] = (body.get("kiwix_url") or "").strip().rstrip("/")
             if "custom_bangs" in body and isinstance(body["custom_bangs"], dict):
@@ -574,10 +606,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             bangs = get_bangs(prefs)
             lenses = get_lenses(prefs)
             llm_url = prefs["llm_url"]
+            llm_key = prefs.get("llm_api_key") or ""
             self.send_json({
                 "llm_url": llm_url,
+                "llm_model": prefs.get("llm_model") or "",
+                "llm_api_key_set": bool(llm_key),
                 "kiwix_url": prefs["kiwix_url"],
-                "llm_available": check_llm(llm_url),
+                "llm_available": check_llm(llm_url, llm_key),
                 "lenses": {k: v["label"] for k, v in lenses.items()},
                 "custom_lenses": prefs["custom_lenses"],
                 "bangs": {k: v[0] for k, v in sorted(bangs.items())},
@@ -588,18 +623,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
             results = body.get("results") or []
             messages = body.get("messages")
             deep = bool(body.get("deep"))
-            llm_url = load_prefs().get("llm_url") or DEFAULT_LLM_URL
+            prefs = load_prefs()
+            llm_url = prefs.get("llm_url") or DEFAULT_LLM_URL
+            llm_model = prefs.get("llm_model") or ""
+            llm_key = prefs.get("llm_api_key") or ""
             try:
-                payload, pages_read = build_chat_payload(q, results, messages, deep, stream=False)
+                payload, pages_read = build_chat_payload(q, results, messages, deep, stream=False, model=llm_model)
                 req = urllib.request.Request(
-                    f"{llm_url.rstrip('/')}/v1/chat/completions",
+                    llm_endpoint(llm_url, "/chat/completions"),
                     data=json.dumps(payload).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
+                    headers=llm_headers(llm_key),
                 )
                 with urllib.request.urlopen(req, timeout=45) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                 content = (data["choices"][0]["message"]["content"] or "").strip()
-                self.send_json({"answer": content, "model": data.get("model", ""), "pages_read": pages_read})
+                self.send_json({"answer": content, "model": data.get("model", llm_model), "pages_read": pages_read})
             except Exception as e:
                 self.send_json({"error": f"LLM error ({llm_url}): {e}"}, 502)
         elif self.path == "/api/answer/stream":
@@ -607,7 +645,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             results = body.get("results") or []
             messages = body.get("messages")
             deep = bool(body.get("deep"))
-            llm_url = load_prefs().get("llm_url") or DEFAULT_LLM_URL
+            prefs = load_prefs()
+            llm_url = prefs.get("llm_url") or DEFAULT_LLM_URL
+            llm_model = prefs.get("llm_model") or ""
+            llm_key = prefs.get("llm_api_key") or ""
 
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream; charset=utf-8")
@@ -618,13 +659,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             try:
                 if deep:
                     self.send_sse({"status": "reading"})
-                payload, pages_read = build_chat_payload(q, results, messages, deep, stream=True)
+                payload, pages_read = build_chat_payload(q, results, messages, deep, stream=True, model=llm_model)
                 if deep:
                     self.send_sse({"status": "read_done", "pages_read": pages_read})
                 req = urllib.request.Request(
-                    f"{llm_url.rstrip('/')}/v1/chat/completions",
+                    llm_endpoint(llm_url, "/chat/completions"),
                     data=json.dumps(payload).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
+                    headers=llm_headers(llm_key),
                 )
                 sent_model = False
                 with urllib.request.urlopen(req, timeout=60) as resp:
