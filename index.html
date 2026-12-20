@@ -1,0 +1,1966 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Search</title>
+  <link rel="search" type="application/opensearchdescription+xml" title="Search" href="/opensearch.xml">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --bg-glass: rgba(15, 17, 23, 0.84);
+      --surface: #161922;
+      --surface2: #1f2430;
+      --hover: rgba(255, 255, 255, 0.032);
+      --border: #262c3b;
+      --border-hi: #363f54;
+      --fg: #eaedf2;
+      --fg-soft: #cfd5df;
+      --muted: #98a0ae;
+      --dim: #697282;
+      --accent: #f5b041;
+      --accent-soft: rgba(245, 176, 65, 0.13);
+      --link: #8ab4f8;
+      --link-hover: #aecbfa;
+      --link-visited: #c58af9;
+      --ok: #34d399;
+      --bad: #f87171;
+      --mark-bg: rgba(245, 176, 65, 0.15);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.34);
+      --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.45);
+      --skel-a: #1a1e29;
+      --skel-b: #242a38;
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #ffffff;
+        --bg-glass: rgba(255, 255, 255, 0.86);
+        --surface: #f5f7fa;
+        --surface2: #ebeff5;
+        --hover: rgba(15, 23, 42, 0.035);
+        --border: #e2e7ef;
+        --border-hi: #cbd5e1;
+        --fg: #181c24;
+        --fg-soft: #333b48;
+        --muted: #5b6575;
+        --dim: #8b95a5;
+        --accent: #d97706;
+        --accent-soft: rgba(217, 119, 6, 0.11);
+        --link: #1755c9;
+        --link-hover: #0f3f9c;
+        --link-visited: #6b21a8;
+        --ok: #059669;
+        --bad: #dc2626;
+        --mark-bg: rgba(217, 119, 6, 0.14);
+        --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.13);
+        --skel-a: #eef2f7;
+        --skel-b: #e2e8f0;
+        color-scheme: light;
+      }
+    }
+    :root[data-theme="light"] {
+      --bg: #ffffff;
+      --bg-glass: rgba(255, 255, 255, 0.86);
+      --surface: #f5f7fa;
+      --surface2: #ebeff5;
+      --hover: rgba(15, 23, 42, 0.035);
+      --border: #e2e7ef;
+      --border-hi: #cbd5e1;
+      --fg: #181c24;
+      --fg-soft: #333b48;
+      --muted: #5b6575;
+      --dim: #8b95a5;
+      --accent: #d97706;
+      --accent-soft: rgba(217, 119, 6, 0.11);
+      --link: #1755c9;
+      --link-hover: #0f3f9c;
+      --link-visited: #6b21a8;
+      --ok: #059669;
+      --bad: #dc2626;
+      --mark-bg: rgba(217, 119, 6, 0.14);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.13);
+      --skel-a: #eef2f7;
+      --skel-b: #e2e8f0;
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--border-hi) transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Noto Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* ---------- Home (Landing) View ---------- */
+    body.home {
+      background-image: radial-gradient(680px 340px at 50% 34%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 72%);
+    }
+    body.home .header-wrap {
+      position: static;
+      min-height: 78vh;
+      background: transparent;
+      backdrop-filter: none;
+      border-bottom: none;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 20px;
+    }
+    body.home .header-inner { width: 100%; max-width: 650px; }
+    body.home .top-row { justify-content: center; }
+    body.home .search-wrap { max-width: 650px; }
+    body.home .search-box {
+      padding: 5px 8px 5px 20px;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      border-color: var(--border-hi);
+    }
+    body.home .search-box input { font-size: 16.5px; padding: 11px 6px; }
+    body.home .home-mark, body.home .main { display: none; }
+    body.home .settings-btn {
+      position: fixed; top: 18px; right: 20px; z-index: 30;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    body.home .sub-bar {
+      padding-left: 0;
+      margin-top: 16px;
+      justify-content: center;
+    }
+    body.home .controls { display: none; }
+    body.home .lenses { justify-content: center; gap: 6px; }
+    body.home .lens {
+      border-bottom: none;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 13px;
+      background: color-mix(in srgb, var(--surface) 65%, transparent);
+    }
+    body.home .lens:hover { border-color: var(--border); background: var(--surface); }
+    body.home .lens.active {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      color: var(--accent);
+    }
+    .home-hints {
+      display: none;
+      margin-top: 22px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--dim);
+      letter-spacing: 0.01em;
+    }
+    body.home .home-hints { display: block; }
+    .home-hints code { margin: 0 2px; font-size: 11px; opacity: 0.85; }
+
+    /* ---------- SERP Sticky Header ---------- */
+    .header-wrap {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 24px 0;
+      transition: box-shadow 0.18s;
+    }
+    body.scrolled:not(.home) .header-wrap { box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22); }
+    .header-inner { max-width: 1120px; margin: 0 auto; }
+    .top-row { display: flex; align-items: center; gap: 12px; }
+    .home-mark {
+      display: flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 11px;
+      color: var(--muted); text-decoration: none; flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+    .home-mark:hover { background: var(--surface2); color: var(--accent); }
+
+    .search-wrap { position: relative; flex: 1; max-width: 690px; }
+    .search-box {
+      width: 100%; display: flex; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 2px 6px 2px 16px;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .search-box:hover { border-color: var(--border-hi); }
+    .search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+    .search-box input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--fg); font-family: inherit; font-size: 15px; padding: 9px 4px; min-width: 0;
+    }
+    .search-box input::placeholder { color: var(--dim); }
+
+    .omni-drop {
+      position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 40;
+      background: var(--surface); border: 1px solid var(--border-hi);
+      border-radius: 14px; padding: 6px; box-shadow: var(--shadow-lg);
+      animation: fadeDown 0.12s ease-out;
+    }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    .omni-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 10px 6px; font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.04em; color: var(--dim);
+    }
+    .omni-head button {
+      background: none; border: none; color: var(--muted); font-size: 11.5px; cursor: pointer; padding: 0;
+      text-transform: none; letter-spacing: 0;
+    }
+    .omni-head button:hover { color: var(--fg); }
+    .omni-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 9px; cursor: pointer; font-size: 13.5px; color: var(--fg);
+      transition: background 0.1s;
+    }
+    .omni-row:hover, .omni-row.active { background: var(--surface2); }
+    .omni-row-main { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .omni-ico { color: var(--dim); font-size: 12px; width: 14px; text-align: center; flex-shrink: 0; }
+    .omni-row-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .omni-row-sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .omni-del {
+      background: none; border: none; color: var(--dim); cursor: pointer;
+      font-size: 12px; padding: 2px 6px; border-radius: 5px; opacity: 0.55;
+    }
+    .omni-del:hover { color: var(--bad); opacity: 1; background: var(--bg); }
+
+    .icon-btn {
+      background: transparent; border: none; color: var(--muted); cursor: pointer;
+      width: 34px; height: 34px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0; font-size: 15px; flex-shrink: 0;
+      transition: background 0.14s, color 0.14s;
+    }
+    .icon-btn:hover { background: var(--surface2); color: var(--fg); }
+    .icon-btn.submit { color: var(--accent); }
+    .settings-btn { margin-left: auto; }
+
+    /* Sub-bar */
+    .sub-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-top: 8px; padding-left: 48px;
+    }
+    .lenses { display: flex; flex-wrap: wrap; gap: 2px; }
+    .lens {
+      padding: 8px 12px 9px; font-size: 13.5px; font-weight: 500;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+      user-select: none; transition: color 0.14s, border-color 0.14s;
+    }
+    .lens:hover { color: var(--fg); }
+    .lens.active { color: var(--fg); font-weight: 600; border-bottom-color: var(--accent); }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding-bottom: 7px; }
+    select {
+      appearance: none; -webkit-appearance: none;
+      font-family: inherit; font-size: 12.5px; font-weight: 500;
+      color: var(--muted);
+      background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b95a5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center;
+      border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 26px 5px 11px; cursor: pointer; outline: none;
+      transition: color 0.14s, border-color 0.14s;
+    }
+    select option { background: var(--surface); color: var(--fg); }
+    select:hover { color: var(--fg); border-color: var(--border-hi); }
+
+    button.pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: inherit; font-size: 12.5px; font-weight: 500;
+      color: var(--muted); background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 12px; cursor: pointer; outline: none;
+      transition: all 0.14s;
+    }
+    button.pill:hover { color: var(--fg); border-color: var(--border-hi); background: var(--surface2); }
+    button.pill.accent {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+    }
+    button.pill.accent:hover {
+      background: color-mix(in srgb, var(--accent) 22%, transparent);
+      border-color: var(--accent);
+    }
+    button.pill.active-pill {
+      background: color-mix(in srgb, var(--accent) 20%, transparent);
+      color: var(--accent); border-color: var(--accent);
+    }
+    button.pill.offline { opacity: 0.5; color: var(--muted); background: transparent; border-color: var(--border); }
+    button.pill.sm { padding: 3px 9px; font-size: 11.5px; }
+
+    /* ---------- Main 2-Column Desktop SERP Layout ---------- */
+    .main { max-width: 1120px; margin: 0 auto; padding: 18px 24px 96px 72px; }
+    .serp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 730px) minmax(0, 300px);
+      gap: 32px;
+      align-items: start;
+    }
+    .serp-grid.wide { grid-template-columns: minmax(0, 1fr); }
+    .serp-grid.no-rail { grid-template-columns: minmax(0, 730px); }
+    .right-rail {
+      position: sticky; top: 116px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+
+    .stats-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      font-size: 12px; color: var(--dim); margin-bottom: 14px;
+    }
+    .stats-bar button {
+      background: none; border: none; color: var(--accent); cursor: pointer;
+      font-family: inherit; font-size: 12px; padding: 0;
+    }
+    .stats-bar button:hover { text-decoration: underline; }
+
+    .err {
+      background: color-mix(in srgb, var(--bad) 11%, var(--surface));
+      color: var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 32%, transparent);
+      padding: 11px 15px; border-radius: 12px; margin-bottom: 18px; font-size: 13.5px;
+    }
+
+    .calc-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 18px; margin-bottom: 20px;
+    }
+    .calc-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .color-swatch { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border-hi); flex-shrink: 0; }
+    .calc-expr { font-size: 12px; color: var(--muted); }
+    .calc-val { font-size: 21px; font-weight: 600; font-family: ui-monospace, monospace; word-break: break-all; }
+
+    /* ---------- AI Chat Assistant Card ---------- */
+    .answer {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 5.5%, var(--surface)) 0%, var(--surface) 92px);
+      border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
+      border-radius: 16px;
+      padding: 15px 18px 14px;
+      margin-bottom: 24px;
+      font-size: 14.5px;
+      box-shadow: var(--shadow);
+    }
+    .answer-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 11px; font-size: 12px; font-weight: 600;
+      color: var(--accent); letter-spacing: 0.03em; text-transform: uppercase;
+    }
+    .ai-title-wrap { display: inline-flex; align-items: center; gap: 7px; }
+    .pulse-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
+    .answer-actions { display: flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; }
+
+    .chat-thread { display: flex; flex-direction: column; gap: 14px; }
+    .chat-msg-user {
+      align-self: flex-end; max-width: 85%;
+      background: var(--surface2); border: 1px solid var(--border-hi);
+      padding: 8px 13px; border-radius: 12px 12px 4px 12px; font-size: 13.5px; color: var(--fg);
+    }
+    .chat-msg-ai { position: relative; line-height: 1.62; color: var(--fg-soft); }
+    .chat-msg-ai strong { color: var(--fg); }
+    .chat-msg-ai p { margin: 0 0 9px; }
+    .chat-msg-ai p:last-child { margin-bottom: 0; }
+    .chat-msg-ai h4 { margin: 11px 0 6px; font-size: 14.5px; color: var(--fg); }
+    .chat-msg-ai ul, .chat-msg-ai ol { margin: 4px 0 9px; padding-left: 20px; }
+    .chat-msg-ai li { margin-bottom: 3px; }
+    .chat-msg-ai a:not(.cite) { color: var(--link); }
+    .chat-msg-ai pre {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 13px; overflow-x: auto; font-size: 12.5px; margin: 9px 0;
+    }
+    .chat-msg-ai pre code { background: none; border: none; padding: 0; }
+
+    .think-box {
+      margin-bottom: 10px; font-size: 12.5px; color: var(--muted);
+      background: color-mix(in srgb, var(--bg) 75%, transparent);
+      border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px;
+    }
+    .think-box summary { cursor: pointer; user-select: none; color: var(--dim); font-weight: 500; }
+    .think-body {
+      margin-top: 7px; white-space: pre-wrap; max-height: 170px; overflow-y: auto;
+      font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--muted); line-height: 1.48;
+    }
+
+    .copy-msg {
+      float: right; margin-left: 10px; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--muted); font-size: 11px; padding: 2px 8px; border-radius: 6px; cursor: pointer;
+      transition: all 0.12s;
+    }
+    .copy-msg:hover { color: var(--fg); border-color: var(--border-hi); }
+
+    .cite {
+      display: inline-block; font-size: 10.5px; font-weight: 600;
+      color: var(--link); background: var(--surface2);
+      padding: 0 5px; margin: 0 1px; border-radius: 5px; text-decoration: none;
+      vertical-align: 1px;
+    }
+    .cite:hover { text-decoration: underline; background: var(--border-hi); }
+
+    .sources-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--border); font-size: 12px;
+    }
+    .sources-label { color: var(--dim); font-weight: 600; margin-right: 2px; }
+    .source-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      color: var(--muted); background: var(--bg); border: 1px solid var(--border);
+      padding: 3px 9px; border-radius: 8px; text-decoration: none; max-width: 225px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: border-color 0.12s, color 0.12s;
+    }
+    .source-chip:hover { color: var(--link); border-color: var(--link); }
+    .source-chip b { color: var(--accent); font-weight: 600; }
+
+    .chat-form {
+      display: flex; align-items: center; gap: 6px; margin-top: 13px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 3px 5px 3px 12px;
+      transition: border-color 0.14s;
+    }
+    .chat-form:focus-within { border-color: var(--accent); }
+    .chat-form input {
+      flex: 1; background: transparent; border: none; outline: none;
+      padding: 7px 2px; color: var(--fg); font-family: inherit; font-size: 13.5px; min-width: 0;
+    }
+    .chat-form input::placeholder { color: var(--dim); }
+    .chat-send {
+      width: 30px; height: 30px; border-radius: 8px; border: none;
+      background: var(--accent); color: #111; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; flex-shrink: 0; transition: opacity 0.12s;
+    }
+    .chat-send:hover { opacity: 0.9; }
+
+    /* ---------- Right Rail Cards (Infobox & Kiwix) ---------- */
+    .rail-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 15px 16px; font-size: 13.5px;
+    }
+    .rail-head {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--dim); margin-bottom: 10px;
+    }
+    .ib-img { width: 100%; max-height: 170px; object-fit: cover; border-radius: 9px; margin-bottom: 10px; background: var(--surface2); }
+    .ib-title { font-size: 16px; font-weight: 600; color: var(--fg); margin-bottom: 6px; }
+    .ib-desc { color: var(--muted); line-height: 1.5; font-size: 13px; }
+    .ib-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .ib-links a {
+      font-size: 12px; color: var(--link); text-decoration: none;
+      background: var(--surface2); padding: 3px 9px; border-radius: 7px;
+    }
+    .ib-links a:hover { text-decoration: underline; }
+
+    .kiwix-list { display: flex; flex-direction: column; gap: 6px; }
+    .kiwix-list a {
+      display: flex; align-items: center; gap: 8px;
+      color: var(--fg-soft); text-decoration: none;
+      padding: 6px 9px; border-radius: 8px; background: var(--bg);
+      border: 1px solid var(--border); font-size: 13px;
+      transition: border-color 0.12s, color 0.12s;
+    }
+    .kiwix-list a:hover { color: var(--link); border-color: var(--link); }
+    .kiwix-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+
+    /* ---------- Skeleton Loader ---------- */
+    .skel-item { padding: 8px 0 22px; }
+    .skel-bar {
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--skel-a) 25%, var(--skel-b) 50%, var(--skel-a) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.25s infinite linear;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .skel-img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 14px; }
+    .skel-tile { height: 185px; border-radius: 12px; }
+
+    /* ---------- Web SERP Results ---------- */
+    .res {
+      position: relative; margin-bottom: 18px; padding: 9px 11px 10px 13px;
+      margin-left: -13px; border-left: 2px solid transparent; border-radius: 10px;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .res:hover { background: var(--hover); }
+    .res.sel { background: color-mix(in srgb, var(--surface) 90%, transparent); border-left-color: var(--accent); }
+    .res.boosted { border-left-color: var(--ok); }
+    .res.lowered { opacity: 0.54; }
+    .res.lowered:hover { opacity: 0.94; }
+
+    .res-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+    .res-meta { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12.5px; color: var(--muted); }
+    .badge {
+      position: relative; width: 20px; height: 20px; border-radius: 6px;
+      font-size: 10.5px; font-weight: 700; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; text-transform: uppercase; overflow: hidden;
+    }
+    .badge img.fav {
+      position: absolute; inset: 0; width: 20px; height: 20px; object-fit: cover;
+      background: var(--surface); border-radius: 6px;
+    }
+    .dom { font-weight: 500; color: var(--fg-soft); white-space: nowrap; }
+    .dom.boost { color: var(--ok); font-weight: 600; }
+    .crumb { color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .eng {
+      color: var(--dim); font-size: 10.5px; white-space: nowrap; flex-shrink: 0;
+      opacity: 0; transition: opacity 0.14s;
+    }
+    .res:hover .eng, .res.sel .eng { opacity: 1; }
+
+    .rank-btns { display: flex; gap: 3px; opacity: 0; transition: opacity 0.12s; flex-shrink: 0; }
+    .res:hover .rank-btns, .res.sel .rank-btns, .res.boosted .rank-btns, .res.lowered .rank-btns { opacity: 1; }
+    .rank-btns button {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      font-size: 11px; padding: 2px 7px; border-radius: 6px; cursor: pointer; transition: all 0.1s;
+    }
+    .rank-btns button:hover { color: var(--fg); border-color: var(--border-hi); background: var(--surface2); }
+    .rank-btns button.on-boost { color: var(--ok); border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+    .rank-btns button.on-lower { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+    .title {
+      font-size: 18px; font-weight: 500; letter-spacing: -0.01em; color: var(--link);
+      text-decoration: none; display: inline-block; line-height: 1.32; margin-bottom: 4px;
+    }
+    .title:visited { color: var(--link-visited); }
+    .title:hover { color: var(--link-hover); text-decoration: underline; text-underline-offset: 3px; }
+    .snip { font-size: 14px; color: var(--muted); line-height: 1.56; max-width: 68ch; }
+    .snip mark { background: var(--mark-bg); color: var(--fg); border-radius: 3px; padding: 0 2px; font-weight: 500; }
+    .pub-date { color: var(--dim); font-size: 12.5px; margin-right: 6px; }
+
+    /* ---------- Video Cards ---------- */
+    .vid-card { display: flex; gap: 15px; align-items: flex-start; }
+    .vid-thumb {
+      position: relative; width: 186px; height: 106px; border-radius: 10px;
+      overflow: hidden; background: var(--surface2); flex-shrink: 0; display: block;
+      border: 1px solid var(--border);
+    }
+    .vid-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s; }
+    .vid-thumb:hover img { transform: scale(1.04); }
+    .vid-play {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.22); opacity: 0; transition: opacity 0.15s; color: #fff; font-size: 22px;
+    }
+    .vid-thumb:hover .vid-play { opacity: 1; }
+    .vid-len {
+      position: absolute; right: 6px; bottom: 6px;
+      background: rgba(0, 0, 0, 0.8); color: #fff; font-size: 11px; font-weight: 600;
+      padding: 1px 6px; border-radius: 5px;
+    }
+    .vid-body { flex: 1; min-width: 0; }
+    .vid-sub { font-size: 12px; color: var(--dim); margin-bottom: 5px; }
+
+    /* ---------- Image Grid + Lightbox ---------- */
+    .img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 14px; }
+    .img-card {
+      position: relative; display: flex; flex-direction: column; cursor: pointer;
+      background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .img-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .img-wrap { overflow: hidden; height: 162px; background: var(--surface2); }
+    .img-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s; }
+    .img-card:hover img { transform: scale(1.04); }
+    .img-res {
+      position: absolute; right: 7px; top: 7px; background: rgba(0, 0, 0, 0.72); color: #fff;
+      font-size: 10.5px; padding: 2px 6px; border-radius: 5px; opacity: 0; transition: opacity 0.14s;
+    }
+    .img-card:hover .img-res { opacity: 1; }
+    .img-cap { padding: 8px 10px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .lightbox-card {
+      background: var(--surface); border: 1px solid var(--border-hi); border-radius: 16px;
+      padding: 16px; max-width: min(92vw, 980px); max-height: 90vh;
+      display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-lg);
+    }
+    .lightbox-img {
+      max-width: 100%; max-height: 68vh; object-fit: contain;
+      border-radius: 10px; background: var(--bg); margin: 0 auto; display: block;
+    }
+    .lightbox-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px;
+    }
+
+    .sugg-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+    .sugg-chip {
+      font-size: 13px; color: var(--muted); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px; cursor: pointer;
+      transition: all 0.13s;
+    }
+    .sugg-chip:hover { color: var(--fg); border-color: var(--accent); background: var(--surface2); }
+
+    .more-wrap { margin-top: 22px; }
+    .status { font-size: 13.5px; color: var(--dim); padding: 8px 0; }
+
+    /* ---------- Toast & Floating Corner Controls ---------- */
+    .toast {
+      position: fixed; left: 20px; bottom: 20px; z-index: 60;
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface2); border: 1px solid var(--border-hi); color: var(--fg);
+      padding: 9px 14px; border-radius: 11px; font-size: 13px; box-shadow: var(--shadow);
+    }
+    .toast button {
+      background: none; border: none; color: var(--accent); font-weight: 600;
+      cursor: pointer; font-family: inherit; font-size: 13px; padding: 0;
+    }
+    .toast button:hover { text-decoration: underline; }
+
+    .fab-group {
+      position: fixed; right: 18px; bottom: 18px; z-index: 30;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .fab-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px; border-radius: 999px;
+      background: color-mix(in srgb, var(--surface2) 72%, transparent);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid color-mix(in srgb, var(--border-hi) 75%, transparent);
+      color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 500;
+      cursor: pointer; opacity: 0.45; transition: opacity 0.16s, border-color 0.16s, color 0.16s;
+    }
+    .fab-btn:hover { opacity: 1; color: var(--fg); border-color: var(--accent); }
+
+    /* ---------- Modals ---------- */
+    .modal {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.64); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border-hi);
+      border-radius: 16px; padding: 20px 22px; width: 100%; max-width: 580px; max-height: 88vh;
+      overflow-y: auto; box-shadow: var(--shadow-lg);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+    .stabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .stab {
+      background: none; border: none; border-bottom: 2px solid transparent;
+      color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 500;
+      padding: 7px 11px; cursor: pointer;
+    }
+    .stab.active { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+
+    .modal-card label { display: block; font-size: 12px; color: var(--muted); margin: 11px 0 4px; }
+    .modal-card textarea, .modal-card input[type="text"] {
+      width: 100%; font-family: ui-monospace, monospace; font-size: 13px;
+      color: var(--fg); background: var(--bg); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 11px; outline: none;
+    }
+    .modal-card textarea { height: 78px; }
+    .modal-card textarea:focus, .modal-card input[type="text"]:focus { border-color: var(--accent); }
+    .pref-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+    .pref-row label { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--fg); cursor: pointer; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .btn {
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      color: var(--fg); background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 14px; text-decoration: none; display: inline-flex; align-items: center;
+      transition: border-color 0.12s;
+    }
+    .btn:hover { border-color: var(--border-hi); }
+    .btn.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+
+    .cs-sec { margin-top: 14px; }
+    .cs-sec h4 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .cs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; font-size: 13px; }
+    .cs-row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+    .cs-row span { color: var(--muted); }
+    code {
+      font-family: ui-monospace, monospace; font-size: 12px;
+      background: var(--bg); border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px; color: var(--fg);
+    }
+    .hidden { display: none !important; }
+
+    @media (max-width: 1120px) {
+      .serp-grid { grid-template-columns: minmax(0, 730px); gap: 18px; }
+      .right-rail { position: static; order: -1; }
+    }
+    @media (max-width: 720px) {
+      .header-wrap { padding: 12px 14px 0; }
+      .sub-bar { padding-left: 0; }
+      .main { padding: 16px 14px 86px; }
+      .home-mark { display: none; }
+      .vid-card { flex-direction: column; }
+      .vid-thumb { width: 100%; height: 185px; }
+    }
+  </style>
+</head>
+<body class="home">
+
+<header class="header-wrap">
+  <div class="header-inner">
+    <div class="top-row">
+      <a class="home-mark" href="/" title="Home">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </a>
+      <div class="search-wrap">
+        <form class="search-box" onsubmit="doSearch(event)">
+          <input id="q" type="text" autocomplete="off" placeholder="Search... (!bang, math, or ? at end for AI)" autofocus>
+          <button id="btnClear" class="icon-btn hidden" type="button" onclick="clearQuery()" title="Clear">✕</button>
+          <button class="icon-btn submit" type="submit" title="Search">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+        </form>
+        <div id="omniDrop" class="omni-drop hidden"></div>
+      </div>
+      <button class="icon-btn settings-btn" onclick="openSettings()" title="Settings">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+
+    <div class="sub-bar">
+      <div id="lenses" class="lenses"></div>
+      <div class="controls">
+        <select id="langRange" onchange="onFilterChange()">
+          <option value="">All languages</option>
+          <option value="en">English</option>
+          <option value="ru">Russian</option>
+        </select>
+        <select id="timeRange" onchange="onFilterChange()">
+          <option value="">Any time</option>
+          <option value="day">Past 24h</option>
+          <option value="week">Past week</option>
+          <option value="month">Past month</option>
+          <option value="year">Past year</option>
+        </select>
+        <button id="btnAsk" class="pill accent" onclick="askAI()">✦ Ask AI</button>
+      </div>
+    </div>
+    <div class="home-hints">
+      <code>/</code> focus &nbsp;·&nbsp; <code>!</code> bangs &nbsp;·&nbsp; trailing <code>?</code> for AI answer
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div id="serpGrid" class="serp-grid no-rail">
+    <div id="leftCol">
+      <div id="statsBar" class="stats-bar hidden"></div>
+      <div id="err" class="err hidden"></div>
+      <div id="calcBox" class="calc-box hidden"></div>
+
+      <div id="answer" class="answer hidden">
+        <div class="answer-head">
+          <span class="ai-title-wrap">
+            <span id="aiPulse" class="pulse-dot hidden"></span>
+            <span id="answerModel">AI</span>
+          </span>
+          <div class="answer-actions">
+            <button id="btnDeep" class="pill sm" type="button" onclick="toggleDeep()" title="Fetch and read top 3 pages before answering">Deep</button>
+            <button id="btnStop" class="pill sm hidden" type="button" onclick="stopAI()">Stop</button>
+            <button class="pill sm" type="button" onclick="resetChat()" title="Restart conversation">Reset</button>
+            <button class="icon-btn" style="width:24px;height:24px;font-size:13px;" onclick="closeChat()" title="Hide">✕</button>
+          </div>
+        </div>
+        <div id="chatThread" class="chat-thread"></div>
+        <div id="sourcesBar" class="sources-bar hidden"></div>
+        <form class="chat-form" onsubmit="sendFollowup(event)">
+          <input id="chatInput" type="text" placeholder="Ask a follow-up on these results...">
+          <button class="chat-send" type="submit" title="Send">↑</button>
+        </form>
+      </div>
+
+      <div id="instantAnswer" class="calc-box hidden"></div>
+      <div id="results"></div>
+      <div id="moreWrap" class="more-wrap hidden">
+        <button class="pill" onclick="loadMore()">Load more</button>
+      </div>
+      <div id="suggestions" class="sugg-wrap hidden"></div>
+    </div>
+
+    <aside id="rightRail" class="right-rail hidden">
+      <div id="infoboxCard" class="rail-card hidden"></div>
+      <div id="kiwixCard" class="rail-card hidden">
+        <div class="rail-head">Local Kiwix</div>
+        <div id="kiwixLinks" class="kiwix-list"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<div class="fab-group">
+  <button id="btnTop" class="fab-btn hidden" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
+  <button class="fab-btn" onclick="openCheatsheet()" title="Cheatsheet (?)">
+    <span>?</span><span>Cheatsheet</span>
+  </button>
+</div>
+
+<div id="modalSettings" class="modal hidden" onclick="if(event.target===this)closeModal('modalSettings')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Search Settings</h3>
+      <button class="icon-btn" onclick="closeModal('modalSettings')">✕</button>
+    </div>
+    <div class="stabs">
+      <button class="stab active" type="button" data-stab="general" onclick="switchStab('general')">General</button>
+      <button class="stab" type="button" data-stab="domains" onclick="switchStab('domains')">Domains</button>
+      <button class="stab" type="button" data-stab="custom" onclick="switchStab('custom')">Lenses &amp; Bangs</button>
+    </div>
+
+    <div id="stab-general">
+      <div class="pref-row">
+        <label>Theme:
+          <select id="prefTheme">
+            <option value="auto">System</option>
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </label>
+        <label>SafeSearch:
+          <select id="prefSafe">
+            <option value="0">Off</option>
+            <option value="1">Moderate</option>
+            <option value="2">Strict</option>
+          </select>
+        </label>
+        <label><input id="prefNewTab" type="checkbox"> Open links in new tab</label>
+      </div>
+      <label>Local LLM URL (OpenAI-compatible):</label>
+      <input id="prefLlmUrl" type="text" placeholder="http://127.0.0.1:8086">
+      <label>Kiwix URL (leave empty to disable):</label>
+      <input id="prefKiwixUrl" type="text" placeholder="http://127.0.0.1:8085">
+    </div>
+
+    <div id="stab-domains" class="hidden">
+      <label>Boost (promote domains, one per line):</label>
+      <textarea id="rBoost"></textarea>
+      <label>Lower (demote domains):</label>
+      <textarea id="rLower"></textarea>
+      <label>Block (hide completely):</label>
+      <textarea id="rBlock"></textarea>
+    </div>
+
+    <div id="stab-custom" class="hidden">
+      <label>Custom lenses (<code>key = Label = categories = extra query</code>):</label>
+      <textarea id="rLenses" placeholder="docs = Docs = it = site:docs.rs OR site:developer.mozilla.org"></textarea>
+      <label>Custom !bangs (<code>key = Name = https://site.com/?q={q}</code>):</label>
+      <textarea id="rBangs" placeholder="imdb = IMDb = https://www.imdb.com/find/?q={q}"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modalSettings')">Cancel</button>
+      <button class="btn primary" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="modalHelp" class="modal hidden" onclick="if(event.target===this)closeModal('modalHelp')">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Cheatsheet</h3>
+      <button class="icon-btn" onclick="closeModal('modalHelp')">✕</button>
+    </div>
+    <div class="cs-sec">
+      <h4>Shortcuts</h4>
+      <div class="cs-grid">
+        <div class="cs-row"><code>/</code> or <code>Ctrl+K</code><span>Focus search</span></div>
+        <div class="cs-row"><code>j</code> / <code>k</code> or <code>↓</code> / <code>↑</code><span>Select result</span></div>
+        <div class="cs-row"><code>Enter</code><span>Open selected</span></div>
+        <div class="cs-row"><code>a</code><span>Open / focus AI chat</span></div>
+        <div class="cs-row"><code>1</code>–<code>9</code><span>Switch lens</span></div>
+        <div class="cs-row"><code>?</code><span>Toggle cheatsheet</span></div>
+        <div class="cs-row"><code>Esc</code><span>Close / blur</span></div>
+      </div>
+    </div>
+    <div class="cs-sec">
+      <h4>Operators &amp; Instant Tools</h4>
+      <div class="cs-grid">
+        <div class="cs-row"><code>"exact phrase"</code><span>Exact match</span></div>
+        <div class="cs-row"><code>site:example.com</code><span>Search site</span></div>
+        <div class="cs-row"><code>-word</code><span>Exclude term</span></div>
+        <div class="cs-row"><code>filetype:pdf</code><span>File type</span></div>
+        <div class="cs-row"><code>query ?</code><span>Auto AI answer</span></div>
+        <div class="cs-row"><code>2^16</code> / <code>0xff</code> / <code>#1a56db</code><span>Instant eval</span></div>
+      </div>
+    </div>
+    <div class="cs-sec">
+      <h4>Bangs (type <code>!key query</code> or <code>!</code> for suggestions)</h4>
+      <div id="csBangs" class="cs-grid"></div>
+    </div>
+    <div class="cs-sec" style="font-size:12.5px;color:var(--muted)">
+      Hover any result to boost (<code>↑</code>), lower (<code>↓</code>), or block (<code>✕</code>) its domain in real time.
+    </div>
+  </div>
+</div>
+
+<div id="modalImg" class="modal hidden" onclick="if(event.target===this)closeModal('modalImg')">
+  <div class="lightbox-card">
+    <img id="lbImg" class="lightbox-img" src="" alt="">
+    <div class="lightbox-bar">
+      <div style="min-width:0;flex:1;">
+        <div id="lbTitle" style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        <div id="lbMeta" style="font-size:12px;color:var(--muted);"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn" type="button" onclick="stepLightbox(-1)" title="Previous (←)">←</button>
+        <button class="btn" type="button" onclick="stepLightbox(1)" title="Next (→)">→</button>
+        <a id="lbRaw" class="btn" href="#" target="_blank" rel="noopener">Original</a>
+        <a id="lbPage" class="btn primary" href="#" target="_blank" rel="noopener">Source</a>
+        <button class="icon-btn" type="button" onclick="closeModal('modalImg')">✕</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentLens = 'all';
+let lensOrder = [];
+let currentPage = 1;
+let currentResults = [];
+let rawResults = [];
+let chatHistory = [];
+let rules = { boost: [], lower: [], block: [] };
+let allBangs = {};
+let customBangs = {};
+let customLenses = {};
+let llmUrl = '';
+let kiwixUrl = '';
+let llmAvailable = true;
+let deepMode = false;
+let selIdx = -1;
+let lbIdx = -1;
+let aiAbort = null;
+let omniItems = [];
+let omniIdx = -1;
+let suggestTimer = null;
+let toastTimer = null;
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function applyPrefs() {
+  const theme = localStorage.getItem('search_theme') || 'auto';
+  if (theme === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', theme);
+}
+function useNewTab() { return localStorage.getItem('search_newtab') !== 'false'; }
+function getSafeSearch() { return localStorage.getItem('search_safe') || '0'; }
+
+function badgeColor(dom) {
+  let h = 0;
+  for (let i = 0; i < dom.length; i++) h = (h * 31 + dom.charCodeAt(i)) % 360;
+  return `hsl(${h}, 42%, 38%)`;
+}
+
+function formatDate(raw) {
+  if (!raw) return '';
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return String(raw).slice(0, 16);
+  const diffDays = Math.floor((Date.now() - d.getTime()) / 86400000);
+  if (diffDays === 0) return 'today';
+  if (diffDays === 1) return 'yesterday';
+  if (diffDays > 1 && diffDays < 7) return `${diffDays}d ago`;
+  return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function formatDuration(len) {
+  if (len === null || len === undefined || len === '') return '';
+  if (typeof len === 'string' && len.includes(':')) return len;
+  const secs = Math.round(Number(len));
+  if (!Number.isFinite(secs) || secs <= 0) return String(len);
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  const s = secs % 60;
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function updateLlmUI(avail) {
+  llmAvailable = avail;
+  const btn = document.getElementById('btnAsk');
+  if (!btn) return;
+  btn.classList.toggle('offline', !avail);
+  btn.textContent = avail ? '✦ Ask AI' : 'AI offline';
+  btn.title = avail ? 'Ask local LLM about these results (shortcut: a)' : `LLM unavailable (${llmUrl})`;
+}
+
+function renderLenses(lensesMap) {
+  lensOrder = Object.keys(lensesMap);
+  if (!lensesMap[currentLens]) currentLens = 'all';
+  document.getElementById('lenses').innerHTML = Object.entries(lensesMap).map(([k, v]) =>
+    `<span class="lens ${k===currentLens?'active':''}" data-lens="${esc(k)}">${esc(v)}</span>`
+  ).join('');
+}
+
+function renderBangsCheat(bangs) {
+  allBangs = bangs || {};
+  document.getElementById('csBangs').innerHTML = Object.entries(allBangs).map(([k, name]) =>
+    `<div class="cs-row"><code>!${esc(k)}</code><span>${esc(name)}</span></div>`
+  ).join('');
+}
+
+function renderSkeleton() {
+  const box = document.getElementById('results');
+  const grid = document.getElementById('serpGrid');
+  if (currentLens === 'images') {
+    grid.className = 'serp-grid wide';
+    box.innerHTML = '<div class="skel-img-grid">' + Array(8).fill('<div class="skel-bar skel-tile"></div>').join('') + '</div>';
+    return;
+  }
+  box.innerHTML = Array(4).fill(0).map(() => `
+    <div class="skel-item">
+      <div class="skel-bar" style="width:190px;height:13px;margin-bottom:9px;"></div>
+      <div class="skel-bar" style="width:68%;height:19px;margin-bottom:8px;"></div>
+      <div class="skel-bar" style="width:94%;height:13px;margin-bottom:6px;"></div>
+      <div class="skel-bar" style="width:76%;height:13px;"></div>
+    </div>
+  `).join('');
+}
+
+function updateRailLayout() {
+  const grid = document.getElementById('serpGrid');
+  const rail = document.getElementById('rightRail');
+  if (currentLens === 'images') {
+    rail.classList.add('hidden');
+    grid.className = 'serp-grid wide';
+    return;
+  }
+  const hasIb = !document.getElementById('infoboxCard').classList.contains('hidden');
+  const hasKx = !document.getElementById('kiwixCard').classList.contains('hidden');
+  const showRail = hasIb || hasKx;
+  rail.classList.toggle('hidden', !showRail);
+  grid.className = showRail ? 'serp-grid' : 'serp-grid no-rail';
+}
+
+/* ---------- Safe Offline Instant Evaluators ---------- */
+function evalMathExpr(expr) {
+  const s = expr.replace(/,/g, '.').replace(/\s+/g, '');
+  if (!/^[0-9a-zA-Z.+\-*/^()%]+$/.test(s) || !/[0-9]/.test(s)) return null;
+  if (/^[0-9.]+$/.test(s)) return null;
+  let i = 0;
+  const peek = () => s[i];
+  const parseExpr = () => {
+    let v = parseTerm();
+    while (peek() === '+' || peek() === '-') { const op = s[i++]; const r = parseTerm(); v = op === '+' ? v + r : v - r; }
+    return v;
+  };
+  const parseTerm = () => {
+    let v = parsePow();
+    while (peek() === '*' || peek() === '/' || peek() === '%') {
+      const op = s[i++]; const r = parsePow();
+      v = op === '*' ? v * r : op === '/' ? v / r : v % r;
+    }
+    return v;
+  };
+  const parsePow = () => {
+    let v = parseUnary();
+    if (peek() === '^') { i++; v = Math.pow(v, parsePow()); }
+    return v;
+  };
+  const parseUnary = () => {
+    if (peek() === '-') { i++; return -parseUnary(); }
+    if (peek() === '+') { i++; return parseUnary(); }
+    return parsePrimary();
+  };
+  const parsePrimary = () => {
+    if (peek() === '(') {
+      i++; const v = parseExpr();
+      if (s[i++] !== ')') throw new Error('paren');
+      return v;
+    }
+    const idm = s.slice(i).match(/^(sqrt|abs|sin|cos|tan|log|ln|pi|e)\b/i);
+    if (idm) {
+      const fn = idm[1].toLowerCase(); i += fn.length;
+      if (fn === 'pi') return Math.PI;
+      if (fn === 'e') return Math.E;
+      if (s[i++] !== '(') throw new Error('fn');
+      const arg = parseExpr();
+      if (s[i++] !== ')') throw new Error('fn)');
+      const map = { sqrt: Math.sqrt, abs: Math.abs, sin: Math.sin, cos: Math.cos, tan: Math.tan, log: Math.log10, ln: Math.log };
+      return map[fn](arg);
+    }
+    const nm = s.slice(i).match(/^\d+(?:\.\d+)?/);
+    if (!nm) throw new Error('num');
+    i += nm[0].length;
+    return parseFloat(nm[0]);
+  };
+  try {
+    const val = parseExpr();
+    if (i !== s.length || !Number.isFinite(val)) return null;
+    return Number(val.toPrecision(12)).toString();
+  } catch { return null; }
+}
+
+function renderLocalInstant(q) {
+  const box = document.getElementById('calcBox');
+  const trimmed = q.trim();
+  let expr = '', val = '', swatch = '';
+
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(trimmed)) {
+    let hex = trimmed.slice(1);
+    if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+    const r = parseInt(hex.slice(0, 2), 16), g = parseInt(hex.slice(2, 4), 16), b = parseInt(hex.slice(4, 6), 16);
+    swatch = `#${hex}`;
+    expr = `Color ${trimmed.toUpperCase()}`;
+    val = `rgb(${r}, ${g}, ${b})`;
+  } else if (/^0x[0-9a-f]+$/i.test(trimmed)) {
+    const n = parseInt(trimmed, 16);
+    if (Number.isSafeInteger(n)) { expr = `${trimmed} (hex → dec / bin)`; val = `${n} · 0b${n.toString(2)}`; }
+  } else if (/^0b[01]+$/i.test(trimmed)) {
+    const n = parseInt(trimmed.slice(2), 2);
+    if (Number.isSafeInteger(n)) { expr = `${trimmed} (bin → dec / hex)`; val = `${n} · 0x${n.toString(16)}`; }
+  } else if (/^\d{10}$/.test(trimmed) || /^\d{13}$/.test(trimmed)) {
+    const ms = trimmed.length === 10 ? Number(trimmed) * 1000 : Number(trimmed);
+    const d = new Date(ms);
+    if (!isNaN(d.getTime()) && d.getFullYear() >= 1975 && d.getFullYear() <= 2100) {
+      expr = `Unix timestamp (${trimmed})`;
+      val = `${d.toLocaleString('en-US')} (UTC: ${d.toISOString().replace('T', ' ').slice(0, 19)})`;
+    }
+  } else {
+    const res = evalMathExpr(trimmed);
+    if (res !== null) { expr = `${trimmed} =`; val = res; }
+  }
+
+  if (!val) { box.classList.add('hidden'); return; }
+  box.innerHTML = `
+    <div class="calc-left">
+      ${swatch ? `<div class="color-swatch" style="background:${esc(swatch)}"></div>` : ''}
+      <div><div class="calc-expr">${esc(expr)}</div><div class="calc-val">${esc(val)}</div></div>
+    </div>
+    <button class="pill sm" type="button" data-copy="${esc(val)}">Copy</button>`;
+  box.classList.remove('hidden');
+}
+
+/* ---------- Omnibox: History + !Bangs + Live Autocomplete ---------- */
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('search_history') || '[]'); } catch { return []; }
+}
+function pushHistory(q) {
+  if (!q || q.startsWith('!')) return;
+  const list = [q, ...getHistory().filter(x => x !== q)].slice(0, 12);
+  localStorage.setItem('search_history', JSON.stringify(list));
+}
+function removeHistory(q) {
+  localStorage.setItem('search_history', JSON.stringify(getHistory().filter(x => x !== q)));
+  updateOmnibox();
+}
+function clearHistory() {
+  localStorage.removeItem('search_history');
+  closeOmni();
+}
+function closeOmni() {
+  document.getElementById('omniDrop').classList.add('hidden');
+  omniItems = [];
+  omniIdx = -1;
+}
+
+function renderOmni(title, items, showClear = false) {
+  const drop = document.getElementById('omniDrop');
+  omniItems = items;
+  omniIdx = -1;
+  if (!items.length) { drop.classList.add('hidden'); return; }
+  const head = `<div class="omni-head"><span>${esc(title)}</span>${showClear ? '<button type="button" data-omni-clear="1">Clear</button>' : ''}</div>`;
+  drop.innerHTML = head + items.map((it, idx) => `
+    <div class="omni-row" data-omni-idx="${idx}">
+      <div class="omni-row-main">
+        ${it.code ? `<code>!${esc(it.code)}</code>` : `<span class="omni-ico">${it.canDel ? '↺' : '⌕'}</span>`}
+        <span class="omni-row-text">${esc(it.label)}</span>
+      </div>
+      ${it.sub ? `<span class="omni-row-sub">${esc(it.sub)}</span>` : ''}
+      ${it.canDel ? `<button type="button" class="omni-del" data-del-hist="${esc(it.value)}" title="Remove">✕</button>` : ''}
+    </div>
+  `).join('');
+  drop.classList.remove('hidden');
+}
+
+function highlightOmni() {
+  document.querySelectorAll('#omniDrop .omni-row').forEach((el, idx) => {
+    el.classList.toggle('active', idx === omniIdx);
+  });
+}
+
+function pickOmni(idx) {
+  const it = omniItems[idx];
+  if (!it) return;
+  const inp = document.getElementById('q');
+  if (it.kind === 'bang') {
+    inp.value = `!${it.code} `;
+    toggleClear();
+    closeOmni();
+    inp.focus();
+  } else {
+    closeOmni();
+    searchFor(it.value);
+  }
+}
+
+function updateOmnibox() {
+  const raw = document.getElementById('q').value;
+  const trimmed = raw.trim();
+  clearTimeout(suggestTimer);
+
+  if (!trimmed) {
+    const hist = getHistory();
+    renderOmni('Recent', hist.map(h => ({ kind: 'query', label: h, value: h, canDel: true })), true);
+    return;
+  }
+  if (/^![a-z0-9_-]*$/i.test(trimmed)) {
+    const pref = trimmed.slice(1).toLowerCase();
+    const matches = Object.entries(allBangs)
+      .filter(([k, name]) => k.startsWith(pref) || name.toLowerCase().includes(pref))
+      .slice(0, 8)
+      .map(([k, name]) => ({ kind: 'bang', code: k, label: name, value: `!${k} ` }));
+    renderOmni('Bangs · Tab / Enter', matches, false);
+    return;
+  }
+  if (trimmed.length >= 2 && !trimmed.startsWith('!')) {
+    suggestTimer = setTimeout(async () => {
+      try {
+        const res = await (await fetch(`/api/suggest?q=${encodeURIComponent(trimmed)}`)).json();
+        if (document.getElementById('q').value.trim() !== trimmed) return;
+        const suggs = (res.suggestions || []).filter(s => s.toLowerCase() !== trimmed.toLowerCase());
+        renderOmni('Suggestions', suggs.map(s => ({ kind: 'query', label: s, value: s })), false);
+      } catch {}
+    }, 180);
+  } else {
+    closeOmni();
+  }
+}
+
+/* ---------- Core Search & URL Sync ---------- */
+function syncURL(push = true) {
+  const q = document.getElementById('q').value.trim();
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  if (currentLens !== 'all') params.set('lens', currentLens);
+  const tr = document.getElementById('timeRange').value;
+  const lang = document.getElementById('langRange').value;
+  if (tr) params.set('time', tr);
+  if (lang) params.set('lang', lang);
+  const nextUrl = params.toString() ? '/?' + params.toString() : '/';
+  if (push) history.pushState(null, '', nextUrl);
+  else history.replaceState(null, '', nextUrl);
+}
+
+function toggleClear() {
+  document.getElementById('btnClear').classList.toggle('hidden', !document.getElementById('q').value);
+}
+function clearQuery() {
+  const inp = document.getElementById('q');
+  inp.value = '';
+  toggleClear();
+  inp.focus();
+  updateOmnibox();
+}
+
+function updateLensUI() {
+  document.querySelectorAll('.lens').forEach(el => {
+    el.classList.toggle('active', el.dataset.lens === currentLens);
+  });
+}
+
+function setLens(k) {
+  if (!lensOrder.includes(k)) return;
+  currentLens = k;
+  updateLensUI();
+  if (document.getElementById('q').value.trim()) {
+    syncURL(true);
+    runSearch(1);
+  }
+}
+
+function onFilterChange() {
+  if (document.getElementById('q').value.trim()) {
+    syncURL(true);
+    runSearch(1);
+  }
+}
+
+function resetFilters() {
+  document.getElementById('langRange').value = '';
+  document.getElementById('timeRange').value = '';
+  syncURL(true);
+  runSearch(1);
+}
+
+function doSearch(ev) {
+  ev.preventDefault();
+  if (omniIdx >= 0 && omniItems[omniIdx]) { pickOmni(omniIdx); return; }
+  const q = document.getElementById('q').value.trim();
+  if (!q) return;
+  closeOmni();
+  document.body.classList.remove('home');
+  syncURL(true);
+  runSearch(1);
+}
+
+function searchFor(text) {
+  document.getElementById('q').value = text;
+  toggleClear();
+  closeOmni();
+  syncURL(true);
+  runSearch(1);
+}
+
+function highlightQuery(text, q) {
+  const safe = esc(text);
+  const words = q.replace(/["'()!?:]/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !w.includes(':')).slice(0, 6);
+  if (!words.length) return safe;
+  const re = new RegExp(`(${words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  return safe.replace(re, '<mark>$1</mark>');
+}
+
+async function runSearch(page = 1) {
+  const q = document.getElementById('q').value.trim();
+  if (!q) return;
+  closeOmni();
+  if (aiAbort) { aiAbort.abort(); aiAbort = null; }
+  currentPage = page;
+  document.title = `${q} — Search`;
+  document.body.classList.remove('home');
+  const tr = document.getElementById('timeRange').value;
+  const lang = document.getElementById('langRange').value;
+  const safe = getSafeSearch();
+
+  if (page === 1) {
+    pushHistory(q);
+    renderLocalInstant(q);
+    chatHistory = [];
+    document.getElementById('err').classList.add('hidden');
+    document.getElementById('answer').classList.add('hidden');
+    document.getElementById('chatThread').innerHTML = '';
+    document.getElementById('sourcesBar').classList.add('hidden');
+    document.getElementById('instantAnswer').classList.add('hidden');
+    document.getElementById('infoboxCard').classList.add('hidden');
+    document.getElementById('kiwixCard').classList.add('hidden');
+    document.getElementById('suggestions').classList.add('hidden');
+    document.getElementById('moreWrap').classList.add('hidden');
+    document.getElementById('statsBar').classList.add('hidden');
+    updateRailLayout();
+    renderSkeleton();
+    selIdx = -1;
+  }
+
+  const data = await (await fetch(`/api/search?q=${encodeURIComponent(q)}&lens=${encodeURIComponent(currentLens)}&time=${tr}&lang=${lang}&safe=${safe}&page=${page}`)).json();
+  if (data.redirect) { location.href = data.redirect; return; }
+
+  if (data.error) {
+    const e = document.getElementById('err');
+    e.textContent = data.error;
+    e.classList.remove('hidden');
+  }
+  if (data.rules) rules = data.rules;
+
+  if (page === 1) {
+    rawResults = (data.results || []).map((r, i) => ({ ...r, _orig: i }));
+    currentResults = [...rawResults];
+    renderInstant(data.answers || [], data.infoboxes || []);
+    const kcard = document.getElementById('kiwixCard');
+    if (data.kiwix && data.kiwix.length) {
+      document.getElementById('kiwixLinks').innerHTML = data.kiwix.map(k =>
+        `<a href="${esc(k.url)}" ${useNewTab()?'target="_blank" rel="noopener"':''}><span class="kiwix-dot"></span><span>${esc(k.title)}</span></a>`
+      ).join('');
+      kcard.classList.remove('hidden');
+    } else kcard.classList.add('hidden');
+
+    const sbox = document.getElementById('suggestions');
+    if (data.suggestions && data.suggestions.length) {
+      sbox.innerHTML = data.suggestions.map(s => `<span class="sugg-chip" data-sugg="${esc(s)}">${esc(s)}</span>`).join('');
+      sbox.classList.remove('hidden');
+    }
+    renderStats(currentResults.length, data.elapsed_ms || 0, data.blocked_count || 0);
+    updateRailLayout();
+  } else {
+    const seen = new Set(rawResults.map(r => r.url));
+    for (const r of (data.results || [])) {
+      if (!seen.has(r.url)) {
+        rawResults.push({ ...r, _orig: rawResults.length });
+        seen.add(r.url);
+      }
+    }
+    applyLocalRanking();
+  }
+
+  document.getElementById('moreWrap').classList.toggle('hidden', !(data.results && data.results.length >= 10));
+  renderResults();
+  if (page === 1 && q.endsWith('?') && currentResults.length && currentLens !== 'images' && currentLens !== 'videos' && llmAvailable) {
+    askAI();
+  }
+}
+
+function renderStats(count, elapsedMs, blockedCount) {
+  const bar = document.getElementById('statsBar');
+  const hasFilter = document.getElementById('timeRange').value || document.getElementById('langRange').value;
+  const parts = [`<span>${count} results · ${(elapsedMs / 1000).toFixed(2)}s</span>`];
+  if (blockedCount > 0) parts.push(`<span>· ${blockedCount} blocked</span>`);
+  if (hasFilter) parts.push(`<button type="button" onclick="resetFilters()">Reset filters</button>`);
+  bar.innerHTML = parts.join('');
+  bar.classList.remove('hidden');
+}
+
+function loadMore() { runSearch(currentPage + 1); }
+
+function renderInstant(answers, infoboxes) {
+  const ansBox = document.getElementById('instantAnswer');
+  const ansTexts = (answers || []).map(a => typeof a === 'string' ? a : (a && a.answer ? a.answer : '')).filter(Boolean);
+  if (ansTexts.length) {
+    ansBox.innerHTML = `<div class="calc-left"><div><div class="calc-expr">Instant answer</div><div class="calc-val" style="font-size:16px;font-family:inherit;">${esc(ansTexts[0])}</div></div></div>`;
+    ansBox.classList.remove('hidden');
+  }
+
+  const ibCard = document.getElementById('infoboxCard');
+  const ib = (infoboxes || [])[0];
+  if (ib && (ib.infobox || ib.content)) {
+    const targetAttr = useNewTab() ? 'target="_blank" rel="noopener"' : '';
+    const urls = (ib.urls || []).slice(0, 4).map(u => `<a href="${esc(u.url)}" ${targetAttr}>${esc(u.title || 'Link')}</a>`).join('');
+    ibCard.innerHTML = `
+      <div class="rail-head">Summary</div>
+      ${ib.img_src ? `<img class="ib-img" src="${esc(ib.img_src)}" referrerpolicy="no-referrer" loading="lazy" alt="">` : ''}
+      <div class="ib-title">${esc(ib.infobox || '')}</div>
+      <div class="ib-desc">${esc(ib.content || '')}</div>
+      ${urls ? `<div class="ib-links">${urls}</div>` : ''}`;
+    ibCard.classList.remove('hidden');
+  }
+}
+
+function matchRuleJS(host, list) {
+  return (list || []).some(d => host === d || host.endsWith('.' + d));
+}
+
+function applyLocalRanking() {
+  const out = [];
+  for (const r of rawResults) {
+    if (matchRuleJS(r.domain, rules.block)) continue;
+    let tier = 0;
+    if (matchRuleJS(r.domain, rules.boost)) tier = 1;
+    else if (matchRuleJS(r.domain, rules.lower)) tier = -1;
+    out.push({ ...r, tier });
+  }
+  out.sort((a, b) => (b.tier - a.tier) || (a._orig - b._orig));
+  currentResults = out;
+}
+
+function renderResults() {
+  const box = document.getElementById('results');
+  const q = document.getElementById('q').value.trim();
+  const targetAttr = useNewTab() ? 'target="_blank" rel="noopener"' : '';
+  if (!currentResults.length) {
+    updateRailLayout();
+    box.innerHTML = '<div class="status">No results found.</div>';
+    return;
+  }
+
+  if (currentLens === 'images') {
+    updateRailLayout();
+    box.innerHTML = '<div class="img-grid">' + currentResults.map((r, i) => {
+      const src = r.thumbnail_src || r.img_src || '';
+      if (!src) return '';
+      return `<div class="img-card" data-img-idx="${i}">
+        <div class="img-wrap"><img src="${esc(src)}" loading="lazy" referrerpolicy="no-referrer" alt=""></div>
+        ${r.resolution ? `<span class="img-res">${esc(r.resolution)}</span>` : ''}
+        <div class="img-cap" title="${esc(r.title)}">${esc(r.domain)} · ${esc(r.title)}</div>
+      </div>`;
+    }).join('') + '</div>';
+    return;
+  }
+
+  updateRailLayout();
+  if (currentLens === 'videos') {
+    box.innerHTML = currentResults.map((r, i) => {
+      const thumb = r.thumbnail_src || r.img_src || '';
+      const dur = formatDuration(r.length);
+      const meta = [r.author, r.domain, formatDate(r.publishedDate), !thumb ? dur : '', r.views].filter(Boolean).join(' · ');
+      return `<div class="res ${r.tier>0?'boosted':r.tier<0?'lowered':''} ${i===selIdx?'sel':''}" data-idx="${i}">
+        <div class="vid-card">
+          ${thumb ? `<a class="vid-thumb" href="${esc(r.url)}" ${targetAttr}>
+            <img src="${esc(thumb)}" loading="lazy" referrerpolicy="no-referrer" alt="">
+            <span class="vid-play">▶</span>
+            ${dur ? `<span class="vid-len">${esc(dur)}</span>` : ''}
+          </a>` : ''}
+          <div class="vid-body">
+            <a class="title" href="${esc(r.url)}" ${targetAttr}>${esc(r.title)}</a>
+            <div class="vid-sub">${esc(meta)}</div>
+            ${r.content ? `<div class="snip">${highlightQuery(r.content, q)}</div>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+    return;
+  }
+
+  box.innerHTML = currentResults.map((r, i) => {
+    const dt = formatDate(r.publishedDate);
+    const fav = r.domain ? `<img class="fav" src="https://${esc(r.domain)}/favicon.ico" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : '';
+    return `<div class="res ${r.tier>0?'boosted':r.tier<0?'lowered':''} ${i===selIdx?'sel':''}" data-idx="${i}">
+      <div class="res-head">
+        <div class="res-meta">
+          <span class="badge" style="background:${badgeColor(r.domain || '?')}">${esc((r.domain || '?')[0])}${fav}</span>
+          <span class="dom ${r.tier>0?'boost':''}">${esc(r.domain)}</span>
+          ${r.path ? `<span class="crumb">› ${esc(r.path)}</span>` : ''}
+          ${r.engines?.length ? `<span class="eng">· ${esc(r.engines.join(', '))}</span>` : ''}
+        </div>
+        <div class="rank-btns">
+          <button class="${r.tier>0?'on-boost':''}" data-rule="boost" data-domain="${esc(r.domain)}" title="Boost domain">↑</button>
+          <button class="${r.tier<0?'on-lower':''}" data-rule="lower" data-domain="${esc(r.domain)}" title="Lower domain">↓</button>
+          <button data-rule="block" data-domain="${esc(r.domain)}" title="Block domain">✕</button>
+        </div>
+      </div>
+      <a class="title" href="${esc(r.url)}" ${targetAttr}>${esc(r.title)}</a>
+      ${(r.content || dt) ? `<div class="snip">${dt ? `<span class="pub-date">${esc(dt)} —</span>` : ''}${highlightQuery(r.content || '', q)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function updateSelectionUI() {
+  document.querySelectorAll('#results .res').forEach((el, idx) => {
+    const active = idx === selIdx;
+    el.classList.toggle('sel', active);
+    if (active) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+}
+
+function showToast(msg, undoFn) {
+  const el = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  el.innerHTML = `<span>${esc(msg)}</span>${undoFn ? '<button type="button" id="toastUndo">Undo</button>' : ''}`;
+  el.classList.remove('hidden');
+  if (undoFn) document.getElementById('toastUndo').onclick = () => { el.classList.add('hidden'); undoFn(); };
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 4800);
+}
+
+async function setRule(action, domain) {
+  const prev = JSON.parse(JSON.stringify(rules));
+  rules = await (await fetch('/api/rules', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ action, domain })
+  })).json();
+  applyLocalRanking();
+  renderResults();
+  const labels = { boost: 'boosted', lower: 'lowered', block: 'blocked' };
+  showToast(`Domain ${domain} ${labels[action] || 'updated'}`, async () => {
+    rules = await (await fetch('/api/rules', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ action: 'save_all', ...prev })
+    })).json();
+    applyLocalRanking();
+    renderResults();
+  });
+}
+
+/* ---------- Image Lightbox ---------- */
+function openLightbox(idx) {
+  const r = currentResults[idx];
+  if (!r) return;
+  lbIdx = idx;
+  const full = r.img_src || r.thumbnail_src || '';
+  document.getElementById('lbImg').src = full;
+  document.getElementById('lbTitle').textContent = r.title || r.domain;
+  document.getElementById('lbMeta').textContent = [r.domain, r.resolution, '← / → · Esc'].filter(Boolean).join(' · ');
+  document.getElementById('lbRaw').href = full;
+  document.getElementById('lbPage').href = r.url;
+  document.getElementById('modalImg').classList.remove('hidden');
+}
+function stepLightbox(dir) {
+  if (lbIdx < 0 || !currentResults.length) return;
+  openLightbox((lbIdx + dir + currentResults.length) % currentResults.length);
+}
+
+/* ---------- Streaming AI Chat ---------- */
+function closeChat() { document.getElementById('answer').classList.add('hidden'); }
+function toggleDeep() {
+  deepMode = !deepMode;
+  document.getElementById('btnDeep').classList.toggle('active-pill', deepMode);
+}
+function stopAI() {
+  if (aiAbort) { aiAbort.abort(); aiAbort = null; }
+  document.getElementById('btnStop').classList.add('hidden');
+  document.getElementById('aiPulse').classList.add('hidden');
+}
+function resetChat() {
+  stopAI();
+  chatHistory = [];
+  runChatTurn('', true);
+}
+
+function renderMarkdown(text, used) {
+  const targetAttr = useNewTab() ? 'target="_blank" rel="noopener"' : '';
+  const codeBlocks = [];
+  let s = String(text || '').replace(/```[\w-]*\n?([\s\S]*?)```/g, (_, code) => {
+    codeBlocks.push(`<pre><code>${esc(code.trim())}</code></pre>`);
+    return `\x00CODE${codeBlocks.length - 1}\x00`;
+  });
+
+  const inlineMd = raw => esc(raw)
+    .replace(/`([^`\n]+)`/g, (_, c) => `<code>${c}</code>`)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => `<a href="${url}" ${targetAttr}>${label}</a>`)
+    .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+    .replace(/\[(\d+)\]/g, (_, n) => {
+      const idx = parseInt(n, 10) - 1;
+      const item = currentResults[idx];
+      if (!item) return `[${n}]`;
+      used.add(idx);
+      return `<a class="cite" href="${esc(item.url)}" ${targetAttr} title="${esc(item.title)}">[${n}]</a>`;
+    });
+
+  const blocks = s.split(/\n{2,}/);
+  const html = blocks.map(blk => {
+    blk = blk.trim();
+    if (!blk) return '';
+    if (/^\x00CODE\d+\x00$/.test(blk)) return blk;
+    if (/^#{1,4}\s+/.test(blk)) return `<h4>${inlineMd(blk.replace(/^#{1,4}\s+/, ''))}</h4>`;
+    const lines = blk.split('\n');
+    if (lines.every(l => /^\s*[-*]\s+/.test(l))) {
+      return '<ul>' + lines.map(l => `<li>${inlineMd(l.replace(/^\s*[-*]\s+/, ''))}</li>`).join('') + '</ul>';
+    }
+    if (lines.every(l => /^\s*\d+\.\s+/.test(l))) {
+      return '<ol>' + lines.map(l => `<li>${inlineMd(l.replace(/^\s*\d+\.\s+/, ''))}</li>`).join('') + '</ol>';
+    }
+    return '<p>' + lines.map(inlineMd).join('<br>') + '</p>';
+  }).join('');
+
+  return html.replace(/\x00CODE(\d+)\x00/g, (_, i) => codeBlocks[Number(i)]);
+}
+
+function renderChat(statusText = '') {
+  const thread = document.getElementById('chatThread');
+  const targetAttr = useNewTab() ? 'target="_blank" rel="noopener"' : '';
+  const allUsed = new Set();
+  let html = chatHistory.map((m, i) => {
+    if (m.role === 'user') {
+      if (i === 0) return '';
+      return `<div class="chat-msg-user">${esc(m.content)}</div>`;
+    }
+    const used = new Set();
+    const body = m.content ? renderMarkdown(m.content, used) : '';
+    used.forEach(u => allUsed.add(u));
+    const think = m.thinking
+      ? `<details class="think-box"${m.streaming && !m.content ? ' open' : ''}><summary>${m.streaming && !m.content ? 'Thinking...' : 'Reasoning'}</summary><div class="think-body">${esc(m.thinking)}</div></details>`
+      : '';
+    const copyBtn = m.content && !m.streaming ? `<button class="copy-msg" type="button" data-copy-idx="${i}">Copy</button>` : '';
+    return `<div class="chat-msg-ai">${think}${copyBtn}${body || (m.streaming && !m.thinking ? '<span class="status">Generating answer...</span>' : '')}</div>`;
+  }).join('');
+  if (statusText) html += `<div class="status">${esc(statusText)}</div>`;
+  thread.innerHTML = html;
+
+  const sbar = document.getElementById('sourcesBar');
+  const isStreaming = chatHistory.some(m => m.streaming);
+  document.getElementById('aiPulse').classList.toggle('hidden', !isStreaming);
+  const idxs = allUsed.size ? Array.from(allUsed).sort((a, b) => a - b) : currentResults.slice(0, 5).map((_, i) => i);
+  if (idxs.length && !isStreaming && !statusText) {
+    sbar.innerHTML = '<span class="sources-label">Sources:</span>' + idxs.map(idx => {
+      const r = currentResults[idx];
+      if (!r) return '';
+      return `<a class="source-chip" href="${esc(r.url)}" ${targetAttr} title="${esc(r.title)}"><b>[${idx + 1}]</b><span>${esc(r.domain || r.title)}</span></a>`;
+    }).join('');
+    sbar.classList.remove('hidden');
+  } else if (isStreaming || statusText) {
+    sbar.classList.add('hidden');
+  }
+}
+
+async function runChatTurn(userPrompt, isInitial = false) {
+  const q = document.getElementById('q').value.trim();
+  if (!q || !currentResults.length) return;
+  stopAI();
+  const box = document.getElementById('answer');
+  const mod = document.getElementById('answerModel');
+  const stopBtn = document.getElementById('btnStop');
+  box.classList.remove('hidden');
+  stopBtn.classList.remove('hidden');
+
+  if (isInitial) {
+    chatHistory = [{ role: 'user', content: q }];
+    mod.textContent = 'AI';
+  } else {
+    chatHistory.push({ role: 'user', content: userPrompt });
+  }
+  const apiMsgs = chatHistory.map(m => ({ role: m.role, content: m.content }));
+  const aiMsg = { role: 'assistant', content: '', thinking: '', streaming: true };
+  chatHistory.push(aiMsg);
+  renderChat();
+
+  aiAbort = new AbortController();
+  try {
+    const resp = await fetch('/api/answer/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q, results: currentResults, messages: apiMsgs, deep: deepMode }),
+      signal: aiAbort.signal,
+    });
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    let readNote = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const parts = buf.split('\n\n');
+      buf = parts.pop() || '';
+      for (const part of parts) {
+        const line = part.trim();
+        if (!line.startsWith('data:')) continue;
+        let ev;
+        try { ev = JSON.parse(line.slice(5).trim()); } catch { continue; }
+        if (ev.status === 'reading') renderChat('Reading top 3 pages...');
+        else if (ev.status === 'read_done') {
+          readNote = ev.pages_read ? ` · read ${ev.pages_read} pages` : '';
+          renderChat();
+        } else if (ev.model) {
+          mod.textContent = `AI · ${ev.model}${readNote}`;
+        } else if (ev.thinking) {
+          aiMsg.thinking += ev.thinking;
+          renderChat();
+        } else if (ev.delta) {
+          aiMsg.content += ev.delta;
+          renderChat();
+        } else if (ev.error) {
+          aiMsg.content = ev.error;
+        }
+      }
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') aiMsg.content = aiMsg.content || `LLM connection error: ${e}`;
+  } finally {
+    aiMsg.streaming = false;
+    aiMsg.content = (aiMsg.content || '').trim() || 'Stopped.';
+    aiAbort = null;
+    stopBtn.classList.add('hidden');
+    renderChat();
+  }
+}
+
+function askAI() {
+  if (chatHistory.length) {
+    document.getElementById('answer').classList.remove('hidden');
+    document.getElementById('chatInput').focus();
+    return;
+  }
+  runChatTurn('', true);
+}
+
+function sendFollowup(ev) {
+  ev.preventDefault();
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  runChatTurn(text, false);
+}
+
+/* ---------- Settings & Modals ---------- */
+function switchStab(name) {
+  document.querySelectorAll('.stab').forEach(b => b.classList.toggle('active', b.dataset.stab === name));
+  for (const k of ['general', 'domains', 'custom']) {
+    document.getElementById(`stab-${k}`).classList.toggle('hidden', k !== name);
+  }
+}
+
+function openSettings() {
+  document.getElementById('prefTheme').value = localStorage.getItem('search_theme') || 'auto';
+  document.getElementById('prefSafe').value = getSafeSearch();
+  document.getElementById('prefNewTab').checked = useNewTab();
+  document.getElementById('prefLlmUrl').value = llmUrl;
+  document.getElementById('prefKiwixUrl').value = kiwixUrl;
+  document.getElementById('rBangs').value = Object.entries(customBangs || {})
+    .map(([k, v]) => `${k} = ${v[0]} = ${v[1]}`).join('\n');
+  document.getElementById('rLenses').value = Object.entries(customLenses || {})
+    .map(([k, v]) => `${k} = ${v.label} = ${v.categories || 'general'} = ${v.suffix || ''}`).join('\n');
+  document.getElementById('rBoost').value = (rules.boost || []).join('\n');
+  document.getElementById('rLower').value = (rules.lower || []).join('\n');
+  document.getElementById('rBlock').value = (rules.block || []).join('\n');
+  document.getElementById('modalSettings').classList.remove('hidden');
+}
+function openCheatsheet() { document.getElementById('modalHelp').classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function closeAllModals() { closeModal('modalSettings'); closeModal('modalHelp'); closeModal('modalImg'); }
+
+async function saveSettings() {
+  localStorage.setItem('search_theme', document.getElementById('prefTheme').value);
+  localStorage.setItem('search_safe', document.getElementById('prefSafe').value);
+  localStorage.setItem('search_newtab', document.getElementById('prefNewTab').checked ? 'true' : 'false');
+  applyPrefs();
+
+  const nextBangs = {};
+  for (const line of document.getElementById('rBangs').value.split(/\n+/)) {
+    const parts = line.split('=').map(s => s.trim());
+    if (parts.length >= 3 && parts[0] && parts[2]) {
+      nextBangs[parts[0].toLowerCase()] = [parts[1] || parts[0], parts.slice(2).join('=')];
+    }
+  }
+  const nextLenses = {};
+  for (const line of document.getElementById('rLenses').value.split(/\n+/)) {
+    const parts = line.split('=').map(s => s.trim());
+    if (parts.length >= 2 && parts[0] && parts[1]) {
+      nextLenses[parts[0].toLowerCase()] = {
+        label: parts[1],
+        categories: parts[2] || 'general',
+        suffix: parts.slice(3).join('='),
+      };
+    }
+  }
+
+  const prefsRes = await (await fetch('/api/prefs', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      llm_url: document.getElementById('prefLlmUrl').value.trim(),
+      kiwix_url: document.getElementById('prefKiwixUrl').value.trim(),
+      custom_bangs: nextBangs,
+      custom_lenses: nextLenses,
+    }),
+  })).json();
+  llmUrl = prefsRes.llm_url || llmUrl;
+  kiwixUrl = prefsRes.kiwix_url ?? kiwixUrl;
+  customBangs = prefsRes.custom_bangs || {};
+  customLenses = prefsRes.custom_lenses || {};
+  updateLlmUI(prefsRes.llm_available !== false);
+  renderLenses(prefsRes.lenses);
+  renderBangsCheat(prefsRes.bangs);
+
+  const split = id => document.getElementById(id).value.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  rules = await (await fetch('/api/rules', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'save_all', boost: split('rBoost'), lower: split('rLower'), block: split('rBlock') }),
+  })).json();
+  closeModal('modalSettings');
+  if (document.getElementById('q').value.trim()) {
+    applyLocalRanking();
+    renderResults();
+  }
+}
+
+/* ---------- Event Listeners ---------- */
+const qInput = document.getElementById('q');
+qInput.addEventListener('input', () => { toggleClear(); updateOmnibox(); });
+qInput.addEventListener('focus', () => updateOmnibox());
+qInput.addEventListener('keydown', e => {
+  if (!omniItems.length) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); omniIdx = (omniIdx + 1) % omniItems.length; highlightOmni(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); omniIdx = (omniIdx - 1 + omniItems.length) % omniItems.length; highlightOmni(); }
+  else if (e.key === 'Tab' && omniItems[0]?.kind === 'bang') { e.preventDefault(); pickOmni(omniIdx >= 0 ? omniIdx : 0); }
+});
+
+document.getElementById('omniDrop').addEventListener('mousedown', e => {
+  e.preventDefault();
+  const clearBtn = e.target.closest('[data-omni-clear]');
+  if (clearBtn) { clearHistory(); return; }
+  const delBtn = e.target.closest('[data-del-hist]');
+  if (delBtn) { removeHistory(delBtn.dataset.delHist); return; }
+  const row = e.target.closest('[data-omni-idx]');
+  if (row) pickOmni(Number(row.dataset.omniIdx));
+});
+
+document.getElementById('lenses').addEventListener('click', e => {
+  const el = e.target.closest('[data-lens]');
+  if (el) setLens(el.dataset.lens);
+});
+
+document.getElementById('results').addEventListener('click', e => {
+  const ruleBtn = e.target.closest('[data-rule]');
+  if (ruleBtn) { setRule(ruleBtn.dataset.rule, ruleBtn.dataset.domain); return; }
+  const imgCard = e.target.closest('[data-img-idx]');
+  if (imgCard) { openLightbox(Number(imgCard.dataset.imgIdx)); }
+});
+
+document.getElementById('suggestions').addEventListener('click', e => {
+  const chip = e.target.closest('[data-sugg]');
+  if (chip) searchFor(chip.dataset.sugg);
+});
+
+document.getElementById('calcBox').addEventListener('click', e => {
+  const btn = e.target.closest('[data-copy]');
+  if (btn) {
+    navigator.clipboard.writeText(btn.dataset.copy);
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
+  }
+});
+
+document.getElementById('chatThread').addEventListener('click', e => {
+  const btn = e.target.closest('[data-copy-idx]');
+  if (!btn) return;
+  const m = chatHistory[Number(btn.dataset.copyIdx)];
+  if (!m) return;
+  navigator.clipboard.writeText(m.content).then(() => {
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+  });
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) closeOmni();
+});
+
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  document.body.classList.toggle('scrolled', y > 16);
+  document.getElementById('btnTop').classList.toggle('hidden', y < 420);
+}, { passive: true });
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault(); qInput.focus(); qInput.select(); return;
+  }
+  if (!document.getElementById('modalImg').classList.contains('hidden')) {
+    if (e.key === 'ArrowRight') { stepLightbox(1); return; }
+    if (e.key === 'ArrowLeft') { stepLightbox(-1); return; }
+  }
+  if (e.key === 'Escape') { closeAllModals(); closeOmni(); qInput.blur(); return; }
+  const tag = document.activeElement.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.key === '/') { e.preventDefault(); qInput.focus(); }
+  else if (e.key === '?') { e.preventDefault(); openCheatsheet(); }
+  else if (e.key === 'a') { e.preventDefault(); askAI(); }
+  else if (/^[1-9]$/.test(e.key) && lensOrder[Number(e.key) - 1]) { setLens(lensOrder[Number(e.key) - 1]); }
+  else if (e.key === 'j' || e.key === 'ArrowDown') {
+    e.preventDefault(); selIdx = Math.min(currentResults.length - 1, selIdx + 1); updateSelectionUI();
+  } else if (e.key === 'k' || e.key === 'ArrowUp') {
+    e.preventDefault(); selIdx = Math.max(0, selIdx - 1); updateSelectionUI();
+  } else if (e.key === 'Enter' && selIdx >= 0 && currentResults[selIdx]) {
+    if (useNewTab()) window.open(currentResults[selIdx].url, '_blank');
+    else location.href = currentResults[selIdx].url;
+  }
+});
+
+function loadFromURL() {
+  const params = new URLSearchParams(location.search);
+  const q = params.get('q') || '';
+  document.getElementById('q').value = q;
+  toggleClear();
+  currentLens = (params.get('lens') && lensOrder.includes(params.get('lens'))) ? params.get('lens') : 'all';
+  document.getElementById('timeRange').value = params.get('time') || '';
+  document.getElementById('langRange').value = params.get('lang') || '';
+  updateLensUI();
+  if (q) {
+    document.body.classList.remove('home');
+    runSearch(1);
+  } else {
+    document.body.classList.add('home');
+    document.title = 'Search';
+  }
+}
+
+window.addEventListener('popstate', loadFromURL);
+
+async function init() {
+  applyPrefs();
+  const cfg = await (await fetch('/api/config')).json();
+  rules = cfg.rules || rules;
+  customBangs = cfg.custom_bangs || {};
+  customLenses = cfg.custom_lenses || {};
+  llmUrl = cfg.llm_url || '';
+  kiwixUrl = cfg.kiwix_url || '';
+  updateLlmUI(cfg.llm_available !== false);
+  renderLenses(cfg.lenses || {});
+  renderBangsCheat(cfg.bangs || {});
+  loadFromURL();
+}
+
+init();
+</script>
+</body>
+</html>
