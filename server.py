@@ -242,22 +242,74 @@ def query_suggest(q: str) -> list[str]:
         return []
 
 
-def query_kiwix(q: str, kiwix_url: str) -> list[dict]:
-    if not kiwix_url:
-        return []
-    url = f"{kiwix_url.rstrip('/')}/search?pattern={urllib.parse.quote(q)}&pageLength=6"
+_KIWIX_CACHE: dict[str, tuple[float, list[str]]] = {}
+
+
+def _kiwix_books(base: str) -> list[str]:
+    now = time.monotonic()
+    cached = _KIWIX_CACHE.get(base)
+    if cached and now - cached[0] < 300:
+        return cached[1]
     try:
-        with urllib.request.urlopen(url, timeout=3.5) as resp:
+        with urllib.request.urlopen(f"{base}/catalog/v2/entries?count=100", timeout=2.5) as resp:
+            xml = resp.read().decode("utf-8", "ignore")
+        books = list(dict.fromkeys(re.findall(r'href="/content/([^"/]+)"', xml)))
+        _KIWIX_CACHE[base] = (now, books)
+        return books
+    except Exception:
+        return []
+
+
+def _kiwix_search_one(base: str, q: str, book: str | None) -> list[dict]:
+    params = {"pattern": q, "pageLength": "3" if book else "6"}
+    if book:
+        params["content"] = book
+    url = f"{base}/search?{urllib.parse.urlencode(params)}"
+    try:
+        with urllib.request.urlopen(url, timeout=2.5) as resp:
             raw_html = resp.read().decode("utf-8", "ignore")
         items = []
         for m in re.finditer(r'<a[^>]+href="(/content/[^"]+)"[^>]*>(.*?)</a>', raw_html, re.S):
-            href = kiwix_url.rstrip("/") + m.group(1)
+            href = base + m.group(1)
             title = html_lib.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip()
-            if title and not title.startswith("Next") and len(items) < 6:
+            title = re.sub(r"\s+", " ", title)
+            if title and not title.startswith("Next") and len(items) < 4:
                 items.append({"title": title, "url": href})
         return items
     except Exception:
         return []
+
+
+def query_kiwix(q: str, kiwix_url: str) -> list[dict]:
+    if not kiwix_url:
+        return []
+    base = kiwix_url.rstrip("/")
+    books = _kiwix_books(base)
+    if not books:
+        return _kiwix_search_one(base, q, None)
+
+    words = [w.lower() for w in re.findall(r"[a-z0-9]{2,}", q.lower())]
+    scored = []
+    for idx, b in enumerate(books):
+        bl = b.lower()
+        score = sum(3 for w in words if w in bl)
+        if any(k in bl for k in ("archlinux", "devhints", "mankier", "algomaster")):
+            score += 1
+        scored.append((-score, idx, b))
+    scored.sort()
+    targets = [b for _, _, b in scored[:5]]
+
+    items = []
+    seen = set()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
+        for res in ex.map(lambda b: _kiwix_search_one(base, q, b), targets):
+            for it in res:
+                if it["url"] not in seen:
+                    seen.add(it["url"])
+                    items.append(it)
+                    if len(items) >= 6:
+                        return items
+    return items
 
 
 def rank_results(results: list[dict], rules: dict) -> tuple[list[dict], int]:
